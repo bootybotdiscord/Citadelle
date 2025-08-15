@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Citadelle — Portail sécurisé (démo 1‑fichier)</title>
+<meta name="color-scheme" content="light dark" />
+<style>
+  :root{
+    --bg: #0b1020;
+    --panel: #0f1730;
+    --muted: #a9b3c7;
+    --brand: #5b8cff;
+    --brand-2:#7dd3fc;
+    --ok:#10b981;
+    --warn:#f59e0b;
+    --bad:#ef4444;
+    --txt:#e8eefc;
+    --elev: 0 10px 30px rgba(0,0,0,.35);
+    --radius: 14px;
+    --radius-sm: 10px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji";
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(91,140,255,.25), transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, rgba(125,211,252,.20), transparent 60%),
+      linear-gradient(180deg, #070b17, #0b1020 55%, #0c1328 100%);
+    color:var(--txt);
+    overflow-x:hidden;
+  }
+  a{color:var(--brand)}
+  .wrap{
+    min-height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:48px 20px 64px;
+    transition:filter .2s ease, transform .2s ease, opacity .2s ease;
+  }
+
+  /* Hero / Accueil */
+  .hero{
+    width:min(1100px, 100%);
+    display:grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap:28px;
+    align-items:stretch;
+  }
+  @media (max-width:980px){
+    .hero{grid-template-columns: 1fr}
+  }
+  .card{
+    background:rgba(15,23,48,.75);
+    border:1px solid rgba(255,255,255,.06);
+    box-shadow:var(--elev);
+    border-radius:var(--radius);
+    backdrop-filter: blur(8px);
+  }
+  .brand{
+    padding:28px 28px 8px;
+    display:flex;align-items:center;gap:14px;
+  }
+  .logo{
+    width:38px;height:38px;border-radius:10px;
+    background: linear-gradient(135deg,var(--brand),var(--brand-2));
+    box-shadow: 0 8px 20px rgba(91,140,255,.5), inset 0 0 10px rgba(255,255,255,.15);
+  }
+  h1{margin:0;font-size:28px;letter-spacing:.3px}
+  .subtitle{margin:8px 28px 0;color:var(--muted)}
+  .cta{
+    padding:22px 28px 28px;display:flex;gap:12px;flex-wrap:wrap
+  }
+  .btn{
+    appearance:none;border:0;cursor:pointer;
+    padding:14px 18px;border-radius:12px;
+    background:linear-gradient(180deg,#1b2550,#121838);
+    color:var(--txt);font-weight:600;letter-spacing:.2px;
+    border:1px solid rgba(255,255,255,.08);
+    transition: transform .08s ease, box-shadow .2s ease, background .2s ease;
+  }
+  .btn:hover{box-shadow:0 6px 18px rgba(91,140,255,.25)}
+  .btn:active{transform:translateY(1px)}
+  .btn.brand{
+    background:linear-gradient(135deg, var(--brand), var(--brand-2));
+    color:#04102a;border-color:transparent;
+  }
+  .badges{padding:0 28px 22px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+  .badge{font-size:12px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+  .side{
+    padding:22px;
+    display:flex;flex-direction:column;gap:14px;justify-content:center
+  }
+  .side .mini{
+    font-size:13px;color:var(--muted);margin-top:8px
+  }
+
+  /* Modale générique */
+  .overlay{
+    position:fixed;inset:0;display:none;place-items:center;z-index:50;
+    background:rgba(6,10,22,.55);
+    backdrop-filter: blur(4px);
+  }
+  .overlay.active{display:grid}
+  .modal{
+    width:min(560px, 92vw);
+    background:linear-gradient(180deg,#0e1530,#0b1024);
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:18px;box-shadow:var(--elev);
+    transform:translateY(6px) scale(.98);opacity:0;
+    transition:transform .14s ease, opacity .14s ease;
+  }
+  .overlay.active .modal{transform:none;opacity:1}
+  .modal .head{
+    display:flex;align-items:center;justify-content:space-between;padding:16px 18px 0 18px
+  }
+  .modal .title{font-weight:700;font-size:18px}
+  .x{
+    width:34px;height:34px;border-radius:9px;border:1px solid rgba(255,255,255,.08);
+    display:grid;place-items:center;cursor:pointer;background:rgba(255,255,255,.02)
+  }
+  .modal .body{padding:10px 18px 18px}
+  .row{display:grid;gap:12px;margin:12px 0}
+  .grid-2{grid-template-columns:1fr 1fr}
+  @media (max-width:560px){.grid-2{grid-template-columns:1fr}}
+  label{font-size:13px;color:var(--muted)}
+  input,select,textarea{
+    width:100%;padding:12px 12px;border-radius:12px;background:#0b132d;color:var(--txt);
+    border:1px solid rgba(255,255,255,.1);outline:none
+  }
+  textarea{min-height:110px;resize:vertical}
+  .hint{font-size:12px;color:var(--muted)}
+
+  /* Tableau simple */
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:10px 12px;border-bottom:1px dashed rgba(255,255,255,.08);text-align:left;font-size:14px}
+  th{color:var(--muted);font-weight:600}
+
+  /* App Shell (après connexion) */
+  .app{
+    display:none;min-height:100vh;grid-template-rows:64px 1fr;background:linear-gradient(180deg,#0a1128,#0a122f 60%, #0b122f)
+  }
+  .app.show{display:grid}
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid rgba(255,255,255,.06)
+  }
+  .topbar .left{display:flex;align-items:center;gap:10px}
+  .tabbar{display:flex;gap:8px}
+  .tab{
+    padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.08);
+    background:rgba(255,255,255,.03);cursor:pointer
+  }
+  .tab.active{background:linear-gradient(135deg, rgba(91,140,255,.2), rgba(125,211,252,.15))}
+  .content{
+    padding:16px;display:none;grid-template-columns:1fr;gap:16px;width:min(1200px,100%);margin:0 auto
+  }
+  .content.show{display:grid}
+  .panel{padding:16px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
+  .pill{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.12);opacity:.9}
+  .pill.ok{background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.35)}
+  .pill.bad{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.35)}
+  .pill.warn{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.35)}
+
+  .flex{display:flex;gap:12px;align-items:center}
+  .right{margin-left:auto}
+  .mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt24{margin-top:24px}
+  .sr{position:absolute;left:-9999px}
+
+  /* Toast */
+  .toast{
+    position:fixed;bottom:18px;right:18px;background:#0b162f;border:1px solid rgba(255,255,255,.08);
+    padding:12px 14px;border-radius:12px;box-shadow:var(--elev);display:none;z-index:60
+  }
+  .toast.show{display:block}
+
+  /* Etat blur quand modale ouverte */
+  body.modal-open .wrap{filter:blur(6px) brightness(.9)}
+  body.modal-open .app{filter:blur(6px) brightness(.9)}
+</style>
+</head>
+<body>
+  <!-- Accueil -->
+  <div class="wrap" id="landing">
+    <section class="hero">
+      <div class="card">
+        <div class="brand">
+          <div class="logo" aria-hidden="true"></div>
+          <div>
+            <h1>Citadelle</h1>
+            <div class="hint">Portail sécurisé — Démo 1 fichier (LocalStorage + SHA‑256)</div>
+          </div>
+        </div>
+        <p class="subtitle">
+          Bienvenue sur <strong>Citadelle</strong>. Choisis ton espace pour te connecter.
+          L’espace Utilisateur permet aussi de <em>créer un compte</em> (validation par l’Administrateur).
+        </p>
+        <div class="cta">
+          <button class="btn brand" data-open-login="admin">Se connecter — Administrateur</button>
+          <button class="btn" data-open-login="user">Se connecter — Utilisateur</button>
+          <button class="btn" data-open-login="other">Se connecter — Autre</button>
+        </div>
+        <div class="badges">
+          <span class="badge">Blur d’arrière‑plan</span>
+          <span class="badge">Pop‑up fluide</span>
+          <span class="badge">Rôles & statuts</span>
+          <span class="badge">Messagerie</span>
+          <span class="badge">Export/Import JSON</span>
+        </div>
+      </div>
+      <aside class="card side">
+        <h3 style="margin:0 0 6px 0">Identifiants de démo</h3>
+        <div class="hint">
+          Un compte admin est créé automatiquement au premier lancement :
+          <ul>
+            <li><code>admin@citadelle.local</code> — mot de passe <code>Admin!234</code></li>
+          </ul>
+          (À changer dans l’onglet <em>Paramètres</em> admin.)
+        </div>
+        <div class="mini">Note : cette démo stocke les données dans ton navigateur (LocalStorage).<br>Pour un vrai site sécurisé, il faut un serveur & une base de données.</div>
+      </aside>
+    </section>
+  </div>
+
+  <!-- Modale Auth -->
+  <div class="overlay" id="overlay">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modaltitle">
+      <div class="head">
+        <div class="title" id="modaltitle">Connexion</div>
+        <button class="x" id="modalClose" aria-label="Fermer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="body">
+        <form id="loginForm">
+          <div class="row">
+            <div class="hint">Espace : <span id="loginSpace">—</span></div>
+          </div>
+          <div class="row">
+            <label for="loginEmail">Identifiant (e‑mail)</label>
+            <input id="loginEmail" type="email" required autocomplete="username" />
+          </div>
+          <div class="row">
+            <label for="loginPass">Mot de passe</label>
+            <input id="loginPass" type="password" required autocomplete="current-password" />
+          </div>
+          <div class="row flex">
+            <button class="btn brand" type="submit">Se connecter</button>
+            <button class="btn" type="button" id="btnShowRegister" style="display:none">Créer un compte</button>
+            <span class="hint right" id="loginHint"></span>
+          </div>
+        </form>
+
+        <!-- Enregistrement Utilisateur -->
+        <form id="registerForm" style="display:none">
+          <div class="row grid-2">
+            <div>
+              <label for="rLast">Nom</label>
+              <input id="rLast" required />
+            </div>
+            <div>
+              <label for="rFirst">Prénom</label>
+              <input id="rFirst" required />
+            </div>
+          </div>
+          <div class="row grid-2">
+            <div>
+              <label for="rDob">Date de naissance</label>
+              <input type="date" id="rDob" required />
+            </div>
+            <div>
+              <label for="rIdNum">N° carte d’identité</label>
+              <input id="rIdNum" required />
+            </div>
+          </div>
+          <div class="row">
+            <label for="rEmail">E‑mail (sera l’identifiant)</label>
+            <input id="rEmail" type="email" required autocomplete="email"/>
+          </div>
+          <div class="row">
+            <label for="rPass">Mot de passe</label>
+            <input id="rPass" type="password" minlength="8" required autocomplete="new-password"/>
+            <div class="hint">8+ caractères, mélange lettres/chiffres/symboles recommandé.</div>
+          </div>
+          <div class="row flex">
+            <label class="flex" style="gap:8px">
+              <input type="checkbox" id="rConfirm" required />
+              <span>Je certifie l’exactitude des informations fournies.</span>
+            </label>
+            <span class="right pill warn">Soumis à validation</span>
+          </div>
+          <div class="row flex">
+            <button class="btn brand" type="submit">Envoyer la demande</button>
+            <button class="btn" type="button" id="btnBackToLogin">Annuler</button>
+            <span class="hint right" id="regHint"></span>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application après connexion -->
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="left">
+        <div class="logo" style="width:28px;height:28px;border-radius:8px"></div>
+        <strong>Citadelle</strong>
+        <span class="pill" id="roleBadge">—</span>
+      </div>
+      <div class="tabbar" id="tabs"></div>
+      <div class="right flex">
+        <span id="hello"></span>
+        <button class="btn" id="logout">Déconnexion</button>
+      </div>
+    </header>
+
+    <!-- Contenus Admin -->
+    <main class="content" id="admin_home">
+      <section class="panel">
+        <h3 style="margin:0 0 8px 0">Tableau de bord</h3>
+        <div class="hint">Aperçu rapide des demandes et messages.</div>
+        <div class="mt16">
+          <span class="pill warn" id="statPending">0 en attente</span>
+          <span class="pill ok" id="statAccepted">0 acceptées</span>
+          <span class="pill bad" id="statRejected">0 refusées</span>
+        </div>
+      </section>
+      <section class="panel">
+        <h4 style="margin:0 0 8px 0">Demandes en attente</h4>
+        <div id="pendingTable"></div>
+      </section>
+    </main>
+
+    <main class="content" id="admin_users">
+      <section class="panel">
+        <div class="flex">
+          <h3 style="margin:0">Utilisateurs</h3>
+          <button class="btn right" id="exportDB">Exporter JSON</button>
+          <label class="btn" style="cursor:pointer">
+            Importer JSON
+            <input type="file" id="importDB" accept="application/json" class="sr">
+          </label>
+        </div>
+        <div id="usersTable" class="mt16"></div>
+      </section>
+    </main>
+
+    <main class="content" id="admin_messages">
+      <section class="panel">
+        <h3 style="margin:0 0 8px 0">Messagerie (Admin)</h3>
+        <div class="row grid-2">
+          <div>
+            <label>Destinataire (utilisateur accepté)</label>
+            <select id="msgToUser"></select>
+          </div>
+          <div>
+            <label>Ou groupe</label>
+            <input value="admin-group" disabled />
+            <div class="hint">Tous les admins reçoivent les messages au groupe.</div>
+          </div>
+        </div>
+        <div class="row">
+          <label>Message</label>
+          <textarea id="msgBodyAdmin" placeholder="Tape ton message…"></textarea>
+        </div>
+        <div class="row flex">
+          <button class="btn brand" id="sendToUser">Envoyer au destinataire</button>
+          <button class="btn" id="sendToGroup">Envoyer au groupe admin</button>
+          <span class="hint right" id="msgHintAdmin"></span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h4 style="margin:0 0 8px 0">Boîte de réception du groupe admin</h4>
+        <div id="adminInbox"></div>
+      </section>
+    </main>
+
+    <main class="content" id="admin_settings">
+      <section class="panel">
+        <h3 style="margin:0 0 8px 0">Paramètres</h3>
+        <div class="row grid-2">
+          <div>
+            <label>Changer le mot de passe Admin</label>
+            <input type="password" id="adminNewPass" placeholder="Nouveau mot de passe"/>
+          </div>
+          <div class="flex mt24">
+            <button class="btn brand" id="applyNewAdminPass">Appliquer</button>
+            <span class="hint right" id="adminPassHint"></span>
+          </div>
+        </div>
+        <div class="mt16 hint">Astuce : pense à exporter régulièrement les données JSON.</div>
+      </section>
+      <section class="panel">
+        <h4 style="margin:0 0 8px 0">Journaux</h4>
+        <div id="auditLog"></div>
+      </section>
+    </main>
+
+    <!-- Contenus Utilisateur -->
+    <main class="content" id="user_home">
+      <section class="panel">
+        <h3 style="margin:0 0 8px 0">Mon espace</h3>
+        <div class="hint">Gère ton compte et communique avec l’équipe Admin.</div>
+        <div class="mt16">
+          <span class="pill" id="userStatusBadge"></span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h4 style="margin:0 0 8px 0">Mes informations</h4>
+        <div id="profileView"></div>
+      </section>
+    </main>
+
+    <main class="content" id="user_messages">
+      <section class="panel">
+        <h3 style="margin:0 0 8px 0">Messagerie → Groupe Admin</h3>
+        <div class="row">
+          <label>Message</label>
+          <textarea id="msgBodyUser" placeholder="Écris au groupe Admin…"></textarea>
+        </div>
+        <div class="row flex">
+          <button class="btn brand" id="sendToAdmins">Envoyer</button>
+          <span class="hint right" id="msgHintUser"></span>
+        </div>
+      </section>
+      <section class="panel">
+        <h4 style="margin:0 0 8px 0">Mes messages reçus</h4>
+        <div id="userInbox"></div>
+      </section>
+    </main>
+
+    <main class="content" id="user_security">
+      <section class="panel">
+        <h3 style="margin:0 0 8px 0">Sécurité</h3>
+        <div class="row grid-2">
+          <div>
+            <label>Nouveau mot de passe</label>
+            <input type="password" id="userNewPass" />
+          </div>
+          <div class="flex mt24">
+            <button class="btn brand" id="applyNewUserPass">Mettre à jour</button>
+            <span class="hint right" id="userPassHint"></span>
+          </div>
+        </div>
+      </section>
+      <section class="panel">
+        <h4 style="margin:0 0 8px 0">Sessions actives (demo)</h4>
+        <div class="hint">Cette démo n’ouvre qu’une session locale.</div>
+      </section>
+    </main>
+
+    <main class="content" id="user_preferences">
+      <section class="panel">
+        <h3 style="margin:0 0 8px 0">Préférences</h3>
+        <div class="row">
+          <label>Signature de message</label>
+          <input id="prefSignature" placeholder="Ex: Cordialement, Maxime" />
+        </div>
+        <div class="row">
+          <button class="btn brand" id="savePrefs">Enregistrer</button>
+          <span class="hint right" id="prefsHint"></span>
+        </div>
+      </section>
+    </main>
+
+    <!-- Contenu pour espace "Autre" (démo simple) -->
+    <main class="content" id="other_home">
+      <section class="panel">
+        <h3 style="margin:0 0 8px 0">Espace “Autre”</h3>
+        <div class="hint">Espace invité minimal (démo).</div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =========================
+   Citadelle — Démo 1 fichier
+   ========================= */
+
+const $ = (sel, root=document)=>root.querySelector(sel);
+const $$ = (sel, root=document)=>Array.from(root.querySelectorAll(sel));
+
+/* --------- Persistence --------- */
+const DB_KEY = 'citadelleDB_v1';
+let db = null;
+
+function nowISO(){ return new Date().toISOString(); }
+
+async function sha256(text){
+  const enc = new TextEncoder().encode(text);
+  const hash = await crypto.subtle.digest('SHA-256', enc);
+  return [...new Uint8Array(hash)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+function loadDB(){
+  const raw = localStorage.getItem(DB_KEY);
+  if(raw){
+    db = JSON.parse(raw);
+  }else{
+    // Première initialisation
+    db = {
+      users: [], // {id, role, email, passHash, last, first, dob, idNum, status, prefs:{}}
+      messages: [], // {id, from, to, body, ts}
+      logs: [] // {ts, text}
+    };
+  }
+  // S'assurer qu'il existe au moins 1 admin
+  if(!db.users.some(u=>u.role==='admin')){
+    // admin par défaut
+    sha256('Admin!234').then(h=>{
+      db.users.push({
+        id: crypto.randomUUID(),
+        role:'admin',
+        email:'admin@citadelle.local',
+        passHash:h,
+        last:'Admin', first:'Citadelle',
+        dob:'2000-01-01', idNum:'ADMIN-000',
+        status:'accepted',
+        prefs:{}
+      });
+      db.logs.push({ts: nowISO(), text:'Admin par défaut créé.'});
+      saveDB();
+      refreshUI();
+    });
+  }
+  saveDB();
+}
+
+function saveDB(){
+  localStorage.setItem(DB_KEY, JSON.stringify(db));
+}
+
+/* --------- Session --------- */
+const SESSION_KEY = 'citadelleSession';
+function setSession(obj){ sessionStorage.setItem(SESSION_KEY, JSON.stringify(obj)); }
+function getSession(){ const r = sessionStorage.getItem(SESSION_KEY); return r? JSON.parse(r): null; }
+function clearSession(){ sessionStorage.removeItem(SESSION_KEY); }
+
+/* --------- Toast --------- */
+function toast(msg, ms=2200){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), ms);
+}
+
+/* --------- Modale --------- */
+const overlay = $('#overlay');
+const loginForm = $('#loginForm');
+const loginHint = $('#loginHint');
+const registerForm = $('#registerForm');
+const regHint = $('#regHint');
+let currentSpace = 'user';
+
+function openModal(space){
+  currentSpace = space;
+  $('body').classList.add('modal-open');
+  overlay.classList.add('active');
+  $('#modaltitle').textContent = 'Connexion';
+  $('#loginSpace').textContent = space.toUpperCase();
+  loginForm.style.display='block';
+  registerForm.style.display='none';
+  $('#btnShowRegister').style.display = (space==='user') ? 'inline-block' : 'none';
+  loginForm.reset(); registerForm.reset();
+  loginHint.textContent=''; regHint.textContent='';
+  $('#loginEmail').focus();
+}
+function closeModal(){
+  $('body').classList.remove('modal-open');
+  overlay.classList.remove('active');
+}
+$('#modalClose').addEventListener('click', closeModal);
+overlay.addEventListener('click', (e)=>{ if(e.target===overlay) closeModal(); });
+
+$$('[data-open-login]').forEach(b=>{
+  b.addEventListener('click', ()=>openModal(b.getAttribute('data-open-login')));
+});
+$('#btnShowRegister').addEventListener('click', ()=>{
+  $('#modaltitle').textContent = 'Création de compte (Utilisateur)';
+  loginForm.style.display='none'; registerForm.style.display='block';
+});
+$('#btnBackToLogin').addEventListener('click', ()=>{
+  $('#modaltitle').textContent = 'Connexion';
+  registerForm.style.display='none'; loginForm.style.display='block';
+});
+
+/* --------- Auth --------- */
+loginForm.addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const email = $('#loginEmail').value.trim().toLowerCase();
+  const pass = $('#loginPass').value;
+  const passHash = await sha256(pass);
+  const user = db.users.find(u=>u.email===email && u.passHash===passHash);
+  if(!user){ loginHint.textContent='Identifiants invalides.'; return; }
+  if(currentSpace==='admin' && user.role!=='admin'){ loginHint.textContent='Accès réservé aux administrateurs.'; return; }
+  if(currentSpace==='user' && user.role!=='user'){ loginHint.textContent='Espace Utilisateur uniquement.'; return; }
+  if(currentSpace==='other' && user.role!=='other'){ loginHint.textContent='Espace Autre uniquement.'; return; }
+  setSession({uid:user.id});
+  db.logs.push({ts: nowISO(), text:`Connexion: ${user.email} (${user.role})`});
+  saveDB();
+  closeModal();
+  enterApp(user);
+});
+
+registerForm.addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const last = $('#rLast').value.trim();
+  const first = $('#rFirst').value.trim();
+  const dob = $('#rDob').value;
+  const idNum = $('#rIdNum').value.trim();
+  const email = $('#rEmail').value.trim().toLowerCase();
+  const pass = $('#rPass').value;
+  const confirm = $('#rConfirm').checked;
+
+  if(!confirm){ regHint.textContent='Vous devez certifier vos informations.'; return; }
+  if(db.users.some(u=>u.email===email)){ regHint.textContent='Cet e‑mail est déjà utilisé.'; return; }
+
+  const passHash = await sha256(pass);
+  const u = {
+    id: crypto.randomUUID(),
+    role:'user',
+    email, passHash, last, first, dob, idNum,
+    status:'pending',
+    prefs:{}
+  };
+  db.users.push(u);
+  db.logs.push({ts: nowISO(), text:`Demande de création: ${email}`});
+  saveDB();
+  toast('Demande envoyée. En attente de validation.');
+  registerForm.reset();
+  // Retour à la connexion
+  $('#btnBackToLogin').click();
+});
+
+/* --------- Application Shell --------- */
+const app = $('#app');
+const tabs = $('#tabs');
+const roleBadge = $('#roleBadge');
+const hello = $('#hello');
+
+const ADMIN_TABS = [
+  {id:'admin_home', label:'Accueil'},
+  {id:'admin_users', label:'Utilisateurs'},
+  {id:'admin_messages', label:'Messagerie'},
+  {id:'admin_settings', label:'Paramètres'}
+];
+const USER_TABS = [
+  {id:'user_home', label:'Accueil'},
+  {id:'user_messages', label:'Messagerie'},
+  {id:'user_security', label:'Sécurité'},
+  {id:'user_preferences', label:'Préférences'}
+];
+const OTHER_TABS = [
+  {id:'other_home', label:'Accueil'}
+];
+
+function setTabs(def){
+  tabs.innerHTML='';
+  def.forEach((t,i)=>{
+    const b = document.createElement('button');
+    b.className = 'tab' + (i===0?' active':'');
+    b.textContent = t.label;
+    b.dataset.target = t.id;
+    b.addEventListener('click', ()=>{
+      $$('.tab', tabs).forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      $$('.content').forEach(c=>c.classList.remove('show'));
+      $('#'+t.id).classList.add('show');
+    });
+    tabs.appendChild(b);
+  });
+  // afficher premier
+  $$('.content').forEach(c=>c.classList.remove('show'));
+  $('#'+def[0].id).classList.add('show');
+}
+
+$('#logout').addEventListener('click', ()=>{
+  const s = getSession();
+  if(s){
+    const u = db.users.find(x=>x.id===s.uid);
+    if(u) db.logs.push({ts: nowISO(), text:`Déconnexion: ${u.email}`});
+  }
+  clearSession();
+  saveDB();
+  app.classList.remove('show');
+  $('#landing').style.display='flex';
+});
+
+function enterApp(user){
+  $('#landing').style.display='none';
+  app.classList.add('show');
+  roleBadge.textContent = user.role.toUpperCase();
+  hello.textContent = `Bonjour, ${user.first} ${user.last}`;
+  if(user.role==='admin'){ setTabs(ADMIN_TABS); renderAdmin(); }
+  else if(user.role==='user'){ setTabs(USER_TABS); renderUser(user); }
+  else { setTabs(OTHER_TABS); }
+}
+
+/* --------- Rendus Admin --------- */
+function renderAdmin(){
+  // Stats
+  const pend = db.users.filter(u=>u.role==='user' && u.status==='pending').length;
+  const acc = db.users.filter(u=>u.role==='user' && u.status==='accepted').length;
+  const rej = db.users.filter(u=>u.role==='user' && u.status==='rejected').length;
+  $('#statPending').textContent = `${pend} en attente`;
+  $('#statAccepted').textContent = `${acc} acceptées`;
+  $('#statRejected').textContent = `${rej} refusées`;
+
+  // Tableau des demandes
+  const list = db.users.filter(u=>u.role==='user' && u.status==='pending');
+  const container = $('#pendingTable');
+  if(!list.length){ container.innerHTML = '<div class="hint">Aucune demande en attente.</div>'; }
+  else{
+    container.innerHTML = `<table>
+      <thead><tr><th>Nom</th><th>E‑mail</th><th>N° ID</th><th>Naissance</th><th>Action</th></tr></thead>
+      <tbody>
+        ${list.map(u=>`<tr>
+          <td>${u.last} ${u.first}</td>
+          <td>${u.email}</td>
+          <td>${u.idNum}</td>
+          <td>${u.dob}</td>
+          <td class="flex">
+            <button class="btn" data-acc="${u.id}">Accepter</button>
+            <button class="btn" data-rej="${u.id}">Refuser</button>
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`;
+    $$('[data-acc]').forEach(b=>b.addEventListener('click', ()=>{
+      const id=b.getAttribute('data-acc');
+      const u=db.users.find(x=>x.id===id);
+      if(u){ u.status='accepted'; db.logs.push({ts:nowISO(), text:`Accepté: ${u.email}`}); saveDB(); renderAdmin(); }
+    }));
+    $$('[data-rej]').forEach(b=>b.addEventListener('click', ()=>{
+      const id=b.getAttribute('data-rej');
+      const u=db.users.find(x=>x.id===id);
+      if(u){ u.status='rejected'; db.logs.push({ts:nowISO(), text:`Refusé: ${u.email}`}); saveDB(); renderAdmin(); }
+    }));
+  }
+
+  // Liste utilisateurs
+  const users = db.users.filter(u=>u.role!=='admin');
+  const uTable = $('#usersTable');
+  if(!users.length){ uTable.innerHTML='<div class="hint">Aucun utilisateur.</div>'; }
+  else{
+    uTable.innerHTML = `<table>
+      <thead><tr><th>Nom</th><th>E‑mail</th><th>Statut</th><th>Rôle</th><th>Action</th></tr></thead>
+      <tbody>
+        ${users.map(u=>`<tr>
+          <td>${u.last} ${u.first}</td>
+          <td>${u.email}</td>
+          <td><span class="pill ${u.status==='accepted'?'ok':u.status==='rejected'?'bad':'warn'}">${u.status}</span></td>
+          <td>${u.role}</td>
+          <td class="flex">
+            ${u.status!=='accepted'?`<button class="btn" data-acc2="${u.id}">Accepter</button>`:''}
+            ${u.status!=='rejected'?`<button class="btn" data-rej2="${u.id}">Refuser</button>`:''}
+            <button class="btn" data-del="${u.id}">Supprimer</button>
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`;
+    $$('[data-acc2]').forEach(b=>b.addEventListener('click', ()=>{
+      const u=db.users.find(x=>x.id===b.getAttribute('data-acc2'));
+      if(u){ u.status='accepted'; db.logs.push({ts:nowISO(), text:`Accepté (liste): ${u.email}`}); saveDB(); renderAdmin(); }
+    }));
+    $$('[data-rej2]').forEach(b=>b.addEventListener('click', ()=>{
+      const u=db.users.find(x=>x.id===b.getAttribute('data-rej2'));
+      if(u){ u.status='rejected'; db.logs.push({ts:nowISO(), text:`Refusé (liste): ${u.email}`}); saveDB(); renderAdmin(); }
+    }));
+    $$('[data-del]').forEach(b=>b.addEventListener('click', ()=>{
+      const id=b.getAttribute('data-del');
+      const u=db.users.find(x=>x.id===id);
+      if(u && confirm(`Supprimer ${u.email} ?`)){
+        db.users = db.users.filter(x=>x.id!==id);
+        db.logs.push({ts:nowISO(), text:`Supprimé: ${u.email}`});
+        saveDB(); renderAdmin();
+      }
+    }));
+  }
+
+  // Messagerie admin: destinataires = utilisateurs acceptés
+  const dest = $('#msgToUser');
+  dest.innerHTML = `<option value="">— choisir —</option>` +
+    db.users.filter(u=>u.role==='user'&&u.status==='accepted')
+      .map(u=>`<option value="${u.id}">${u.last} ${u.first} — ${u.email}</option>`).join('');
+
+  $('#sendToUser').onclick = ()=>{
+    const to = dest.value; const body = $('#msgBodyAdmin').value.trim();
+    if(!to) { $('#msgHintAdmin').textContent='Choisis un destinataire.'; return; }
+    if(!body){ $('#msgHintAdmin').textContent='Message vide.'; return; }
+    const s = getSession(); const from = s?.uid;
+    db.messages.push({id:crypto.randomUUID(), from, to, body, ts:nowISO()});
+    db.logs.push({ts:nowISO(), text:`Msg admin → user ${to}`});
+    saveDB(); $('#msgBodyAdmin').value=''; $('#msgHintAdmin').textContent='Envoyé ✅'; renderAdminInbox();
+  };
+  $('#sendToGroup').onclick = ()=>{
+    const body = $('#msgBodyAdmin').value.trim();
+    if(!body){ $('#msgHintAdmin').textContent='Message vide.'; return; }
+    const s = getSession(); const from = s?.uid;
+    db.messages.push({id:crypto.randomUUID(), from, to:'admin-group', body, ts:nowISO()});
+    db.logs.push({ts:nowISO(), text:`Msg admin → admin-group`});
+    saveDB(); $('#msgBodyAdmin').value=''; $('#msgHintAdmin').textContent='Envoyé au groupe ✅'; renderAdminInbox();
+  };
+
+  renderAdminInbox();
+  renderAudit();
+}
+
+function renderAdminInbox(){
+  const inbox = $('#adminInbox');
+  const items = db.messages.filter(m=>m.to==='admin-group').sort((a,b)=>b.ts.localeCompare(a.ts));
+  if(!items.length){ inbox.innerHTML = '<div class="hint">Aucun message pour le groupe admin.</div>'; return; }
+  inbox.innerHTML = `<table>
+    <thead><tr><th>De</th><th>Message</th><th>Date</th></tr></thead>
+    <tbody>${items.map(m=>{
+      const u=db.users.find(x=>x.id===m.from);
+      return `<tr>
+        <td>${u? `${u.first} ${u.last}` : 'Inconnu'}</td>
+        <td>${escapeHTML(m.body)}</td>
+        <td>${new Date(m.ts).toLocaleString()}</td>
+      </tr>`;
+    }).join('')}</tbody>
+  </table>`;
+}
+
+function renderAudit(){
+  const a = $('#auditLog');
+  if(!db.logs.length){ a.innerHTML='<div class="hint">Aucun journal.</div>'; return; }
+  a.innerHTML = `<table>
+    <thead><tr><th>Horodatage</th><th>Événement</th></tr></thead>
+    <tbody>
+      ${db.logs.slice().reverse().map(l=>`<tr><td>${new Date(l.ts).toLocaleString()}</td><td>${escapeHTML(l.text)}</td></tr>`).join('')}
+    </tbody>
+  </table>`;
+}
+
+/* --------- Rendus Utilisateur --------- */
+function renderUser(user){
+  $('#userStatusBadge').className='pill ' + (user.status==='accepted'?'ok':user.status==='rejected'?'bad':'warn');
+  $('#userStatusBadge').textContent = `Statut: ${user.status}`;
+
+  // Profil
+  $('#profileView').innerHTML = `<table>
+    <tbody>
+      <tr><th>Nom</th><td>${user.last}</td></tr>
+      <tr><th>Prénom</th><td>${user.first}</td></tr>
+      <tr><th>Date de naissance</th><td>${user.dob}</td></tr>
+      <tr><th>N° Carte</th><td>${user.idNum}</td></tr>
+      <tr><th>E‑mail</th><td>${user.email}</td></tr>
+    </tbody>
+  </table>`;
+
+  // Messagerie
+  $('#sendToAdmins').onclick = ()=>{
+    const body = $('#msgBodyUser').value.trim();
+    if(!body){ $('#msgHintUser').textContent='Message vide.'; return; }
+    let text = body;
+    const sig = user.prefs?.signature;
+    if(sig) text += `\n\n${sig}`;
+    db.messages.push({id:crypto.randomUUID(), from:user.id, to:'admin-group', body:text, ts:nowISO()});
+    db.logs.push({ts:nowISO(), text:`Msg user ${user.email} → admin-group`});
+    saveDB(); $('#msgBodyUser').value=''; $('#msgHintUser').textContent='Envoyé ✅'; renderUserInbox(user);
+  };
+  renderUserInbox(user);
+
+  // Sécurité
+  $('#applyNewUserPass').onclick = async ()=>{
+    const np = $('#userNewPass').value;
+    if(!np || np.length<8){ $('#userPassHint').textContent='Mot de passe trop court.'; return; }
+    user.passHash = await sha256(np);
+    db.logs.push({ts:nowISO(), text:`Changement de mot de passe: ${user.email}`});
+    saveDB(); $('#userNewPass').value=''; $('#userPassHint').textContent='Mis à jour ✅';
+  };
+
+  // Préférences
+  $('#prefSignature').value = user.prefs?.signature || '';
+  $('#savePrefs').onclick = ()=>{
+    user.prefs = user.prefs || {};
+    user.prefs.signature = $('#prefSignature').value;
+    saveDB(); $('#prefsHint').textContent='Enregistré ✅';
+  };
+}
+
+function renderUserInbox(user){
+  const inbox = $('#userInbox');
+  const items = db.messages.filter(m=>m.to===user.id).sort((a,b)=>b.ts.localeCompare(a.ts));
+  if(!items.length){ inbox.innerHTML='<div class="hint">Aucun message reçu.</div>'; return; }
+  inbox.innerHTML = `<table>
+    <thead><tr><th>De</th><th>Message</th><th>Date</th></tr></thead>
+    <tbody>
+      ${items.map(m=>{
+        const from=db.users.find(u=>u.id===m.from);
+        return `<tr>
+          <td>${from? `${from.first} ${from.last}` : 'Inconnu'}</td>
+          <td>${escapeHTML(m.body)}</td>
+          <td>${new Date(m.ts).toLocaleString()}</td>
+        </tr>`
+      }).join('')}
+    </tbody>
+  </table>`;
+}
+
+/* --------- Export / Import --------- */
+$('#exportDB').addEventListener('click', ()=>{
+  const blob = new Blob([JSON.stringify(db,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `citadelle_export_${new Date().toISOString().slice(0,19).replaceAll(':','-')}.json`;
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+});
+$('#importDB').addEventListener('change', (e)=>{
+  const f=e.target.files?.[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    try{
+      const data = JSON.parse(r.result);
+      if(!data.users || !data.messages) throw new Error('Format invalide');
+      db = data; saveDB(); toast('Import réussi.'); refreshUI();
+    }catch(err){ alert('Import invalide.'); }
+  };
+  r.readAsText(f);
+});
+
+/* --------- Admin: changer mot de passe par défaut --------- */
+$('#applyNewAdminPass').addEventListener('click', async ()=>{
+  const np = $('#adminNewPass').value;
+  if(!np || np.length<8){ $('#adminPassHint').textContent='Mot de passe trop court.'; return; }
+  const s = getSession(); const me = db.users.find(u=>u.id===s?.uid);
+  if(!me){ $('#adminPassHint').textContent='Session expirée.'; return; }
+  me.passHash = await sha256(np);
+  db.logs.push({ts:nowISO(), text:`Admin a modifié son mot de passe.`});
+  saveDB(); $('#adminNewPass').value=''; $('#adminPassHint').textContent='Mis à jour ✅';
+});
+
+/* --------- Utilitaires --------- */
+function escapeHTML(s){ return s.replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+
+function refreshUI(){
+  const s = getSession();
+  if(s){
+    const u = db.users.find(x=>x.id===s.uid);
+    if(u) enterApp(u); else { clearSession(); $('#landing').style.display='flex'; app.classList.remove('show'); }
+  }else{
+    $('#landing').style.display='flex'; app.classList.remove('show');
+  }
+}
+
+/* --------- Démarrage --------- */
+loadDB();
+refreshUI();
+$('#app').addEventListener('click', (e)=>{
+  // Mise à jour dynamique de sections si besoin
+  // (placeholder pour futures interactions)
+});
+</script>
+</body>
+</html>
